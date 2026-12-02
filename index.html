@@ -130,7 +130,7 @@ body.lap #lap{display:flex}body.lap #mn{display:none}
 </head>
 <body>
 <div id="auth"><form class="card" onsubmit="return false">
- <div class="logo" style="margin:0 0 4px"><i></i>BB·Monitor</div>
+ <div class="logo" style="margin:0 0 4px"><i></i>Monitor<b>BB</b></div>
  <h2 style="font-size:16px">Masuk</h2>
  <div><label>Email</label><input id="aem" type="email" autocomplete="username"></div>
  <div><label>Kata sandi</label><input id="apw" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')$('alogin').click()"></div>
@@ -147,10 +147,10 @@ body.lap #lap{display:flex}body.lap #mn{display:none}
  <a onclick="$('csvf').click()">Impor CSV</a><input type="file" id="csvf" accept=".csv,text/csv" hidden onchange="importCSV(this)">
  <a onclick="toggleTheme()">Gelap / Terang</a>
  <a id="lo" onclick="logout()" style="display:none">Keluar</a>
- <div id="mode">● Lokal (browser ini)</div>
+ <div id="mode">Copyright PAPBB KN Langsa 2026</div>
 </aside>
 <main id="mn">
- <div class="top"><h1>Monitoring BB Dikembalikan</h1><button class="btn" onclick="openForm()">+ Tambah Putusan</button></div>
+ <div class="top"><h1>Dashboard Monitoring Barang Rampasan Dikembalikan</h1><button class="btn" onclick="openForm()">+ Tambah Putusan</button></div>
  <div class="per">Periode
   <select id="pb" onchange="render()"><option value="tp">Tgl. Putusan</option><option value="te">Tgl. Eksekusi</option></select>
   <input type="date" id="pf" onchange="render()"> s/d <input type="date" id="pt2" onchange="render()">
