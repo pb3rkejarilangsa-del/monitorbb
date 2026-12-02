@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Monitoring BB Dikembalikan</title>
+<title>Papbb Kn Langsa</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -138,7 +138,7 @@ body.lap #lap{display:flex}body.lap #mn{display:none}
  <button type="button" class="btn g" id="alogin">Masuk</button>
 </form></div>
 <aside>
- <div class="logo"><i></i>BB·Monitor</div>
+ <div class="logo"><i></i>Monitor<b>BB</b></div>
  <a id="n0" class="on" onclick="page('')">Dashboard</a>
  <a id="nl" onclick="page('lap')">Laporan</a>
  <a onclick="manage('jk')">Kelola JPU</a>
@@ -500,7 +500,7 @@ async function logout(){try{await sbc.auth.signOut()}catch(e){}location.reload()
    if(first){first=false;let local=false;try{local=!localStorage.getItem(MIG)&&data.length>0}catch(e){}
     if(s.empty&&local){try{for(const p of data)await db.doc('putusan/'+p.id).set(clone(p));localStorage.setItem(MIG,'1')}catch(e){}return}}
    data=s.docs.map(d=>norm({id:d.id,...d.data()}));cache();seedJk();render();$('mode').textContent='● Tersinkron'},
-   e=>{$('mode').textContent='● Gagal sinkron'})};
+   e=>{$('mode').textContent='● Copyright KN Langsa'})};
  $('alogin').onclick=async()=>{err('');const email=$('aem').value.trim(),password=$('apw').value;if(!email||!password){err('Isi email dan kata sandi.');return}
   const{error}=await sb.auth.signInWithPassword({email,password});if(error){const m=error.message||'';err(/invalid login/i.test(m)?'Email atau kata sandi salah, atau akun belum dibuat/dikonfirmasi. ('+m+')':/not confirmed/i.test(m)?'Email belum dikonfirmasi. Di Supabase: Authentication > Users > klik akun > Confirm user. ('+m+')':/api key|jwt|apikey/i.test(m)?'SB_KEY salah. Pakai anon/publishable key. ('+m+')':'Gagal masuk: '+m);return}$('apw').value='';start()};
  const{data:{session}}=await sb.auth.getSession();if(session)start();
