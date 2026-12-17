@@ -126,6 +126,11 @@ body.lap #lap{display:flex}body.lap #mn{display:none}
 #auth{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
 #auth .card{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;padding:22px}
 #aerr{color:var(--c4,#d6406a);font-size:12px;min-height:16px;margin:0}
+.ctn{font-size:12px;color:var(--mu);margin-top:4px;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:260px}.pcm .ctn{max-width:none}
+/* tombol Foto / Dokumen */
+.thumb{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;line-height:1;padding:5px 11px 5px 9px;margin:4px 0 0 6px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;text-decoration:none;white-space:nowrap;transition:border-color .15s,color .15s,background .15s}
+.thumb svg{flex:none;color:var(--ac)}
+.thumb:hover{border-color:var(--ac);color:var(--ac)}
 </style>
 </head>
 <body>
@@ -197,6 +202,7 @@ body.lap #lap{display:flex}body.lap #mn{display:none}
   <div><label>Tanggal P-48</label><input id="p48t" type="date"></div>
   <div><label>No. B-18</label><input id="b18"></div>
   <div><label>Tanggal B-18</label><input id="b18t" type="date"></div>
+  <div class="w"><label>Catatan / deskripsi perkara (opsional)</label><textarea id="ct" rows="3" placeholder="Tulis bebas: ringkasan perkara, kendala pengembalian, hal yang perlu ditindaklanjuti…"></textarea></div>
  </div>
  <div id="gsec">
   <h2 style="margin-top:18px">Dikembalikan kepada</h2>
@@ -239,7 +245,7 @@ let pg=1,ps=10,vw=matchMedia('(max-width:860px)').matches?'card':'list',lastSig=
 const uid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const nb=()=>({j:'',d:''}),nbN=b=>typeof b==='string'?{j:'',d:b}:{j:(b&&b.j)||'',d:(b&&b.d)||''};
 const newG=()=>({id:uid(),dk:'',st:'Draft',te:'',img:'',doc:'',docn:'',bb:[nb()]});
-const mkP=o=>({np:'',tp:'',tk:TK[0],jk:'',td:'',rg:'',p48:'',p48t:'',b18:'',b18t:'',groups:[],...o});
+const mkP=o=>({np:'',tp:'',tk:TK[0],jk:'',td:'',rg:'',p48:'',p48t:'',b18:'',b18t:'',ct:'',groups:[],...o});
 function norm(p){p={...p};p.id=String(p.id);if(!p.tp&&p.ti)p.tp=p.ti;delete p.ti;delete p.pt;
  p.groups=(p.groups||[]).map(g=>({...g,id:String(g.id),st:g.st==='Sudah'?'Selesai':g.st==='Belum'?'Draft':g.st,img:g.img||'',doc:g.doc||'',docn:g.docn||'',bb:(g.bb||[]).map(nbN)}));return mkP(p)}
 function v1to2(o){return o.map(x=>({id:x.id,np:x.np,td:x.td,jk:'',pt:x.pt,ti:x.ti,items:[{nb:x.nb,dk:x.dk,st:x.st,te:x.te,img:x.img||''}]}))}
@@ -270,12 +276,12 @@ function stats(){const a=pairs(),s=a.filter(x=>x.g.st==='Selesai').reduce((n,x)=
  const p=t?Math.round(s/t*100):0;$('pct').textContent=p+'%';$('bar').style.width=p+'%'}
 function render(){stats();const q=$('q').value.toLowerCase(),fs=$('fs').value,sg=[q,fs,$('pf').value,$('pt2').value,$('pb').value,ps].join('|');if(sg!==lastSig){pg=1;lastSig=sg}let n=0;const items=[],cards=[];
  data.forEach(p=>{
-  const gs=p.groups.filter(g=>inP(p,g)&&(!fs||g.st===fs)&&(!q||[p.np,p.td,p.jk,p.rg,g.dk,...g.bb.flatMap(b=>[b.j,b.d])].join(' ').toLowerCase().includes(q)));
+  const gs=p.groups.filter(g=>inP(p,g)&&(!fs||g.st===fs)&&(!q||[p.np,p.td,p.jk,p.rg,p.ct,g.dk,...g.bb.flatMap(b=>[b.j,b.d])].join(' ').toLowerCase().includes(q)));
   if(!gs.length)return;n++;let hh='';
   gs.forEach((g,k)=>{const im=safe(g.img)||(/^data:image/.test(g.img)?g.img:''),dc=safe(g.doc);
-   hh+=`<tr class="${k?'':'sep'}">`+(k?'':`<td class="pk" rowspan="${gs.length}" onclick="detail('${p.id}')"><b>${esc(p.np)}</b> <span class="mu">- ${TKS[p.tk]||''} - ${tgl(p.tp)}</span><div class="td">${esc(p.td)||'—'}</div><div class="mu">${esc(p.jk)}</div></td>`)+
+   hh+=`<tr class="${k?'':'sep'}">`+(k?'':`<td class="pk" rowspan="${gs.length}" onclick="detail('${p.id}')"><b>${esc(p.np)}</b> <span class="mu">- ${TKS[p.tk]||''} - ${tgl(p.tp)}</span><div class="td">${esc(p.td)||'—'}</div><div class="mu">${esc(p.jk)}</div>${p.ct?`<div class="ctn" title="${esc(p.ct)}">${esc(p.ct)}</div>`:''}</td>`)+
    `<td class="bb">${g.bb.map(b=>`<div>${bbH(b)}</div>`).join('')}</td><td>${esc(g.dk)||'—'}</td>
-   <td style="white-space:nowrap"><span class="dot" style="background:${g.st==='Selesai'?'var(--ac)':'var(--ac2)'};box-shadow:0 0 8px ${g.st==='Selesai'?'var(--ac)':'var(--ac2)'}"></span>${g.st}${g.st==='Selesai'?`<div class="mu">${tgl(g.te)}${im?(/^https:/.test(im)?`<a class="thumb" href="${esc(im)}" target="_blank" rel="noopener">foto</a>`:`<span class="thumb" onclick="showImg('${p.id}','${g.id}')">foto</span>`):''}${dc?`<a class="thumb" href="${esc(dc)}" target="_blank" rel="noopener">dokumen</a>`:''}</div>`:''}</td>
+   <td style="white-space:nowrap"><span class="dot" style="background:${g.st==='Selesai'?'var(--ac)':'var(--ac2)'};box-shadow:0 0 8px ${g.st==='Selesai'?'var(--ac)':'var(--ac2)'}"></span>${g.st}${g.st==='Selesai'?`<div class="mu">${tgl(g.te)}${fl(p,g)}</div>`:''}</td>
    <td><button class="btn o s" onclick="editG('${p.id}','${g.id}')">Ubah</button></td></tr>`});items.push(hh);cards.push(cardHTML(p,gs))});
  const tot=items.length,pages=Math.max(1,Math.ceil(tot/ps));pg=Math.min(Math.max(pg,1),pages);const a=(pg-1)*ps;
  $('tb').innerHTML=items.slice(a,a+ps).join('');$('cg').innerHTML=cards.slice(a,a+ps).join('');
@@ -286,9 +292,10 @@ function goP(i){pg=i;render();$('tw').scrollTop=0;$('cg').scrollTop=0}
 function pager(tot,pages){const a=tot?(pg-1)*ps+1:0,b=Math.min(tot,pg*ps);let o='',l=0;
  for(let i=1;i<=pages;i++)if(i===1||i===pages||Math.abs(i-pg)<=1){if(l&&i-l>1)o+='<span class="mu">…</span>';o+=`<button class="pb${i===pg?' on':''}" onclick="goP(${i})">${i}</button>`;l=i}
  $('pgr').innerHTML=tot?`<div class="mu">${a}–${b} dari ${tot} putusan</div><div class="pn"><button class="pb" onclick="goP(${pg-1})" ${pg<2?'disabled':''} aria-label="Sebelumnya">‹</button>${o}<button class="pb" onclick="goP(${pg+1})" ${pg>=pages?'disabled':''} aria-label="Berikutnya">›</button></div><label class="mu pps">Per halaman <select onchange="ps=+this.value;render()">${[10,25,50,100].map(x=>`<option ${x===ps?'selected':''}>${x}</option>`).join('')}</select></label>`:''}
-const fl=(p,g)=>{const im=safe(g.img)||(/^data:image/.test(g.img)?g.img:''),dc=safe(g.doc);return (im?(/^https:/.test(im)?`<a class="thumb" href="${esc(im)}" target="_blank" rel="noopener">foto</a>`:`<span class="thumb" onclick="showImg('${p.id}','${g.id}')">foto</span>`):'')+(dc?`<a class="thumb" href="${esc(dc)}" target="_blank" rel="noopener">dokumen</a>`:'')};
+const EYE='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const fl=(p,g)=>{const im=safe(g.img)||(/^data:image/.test(g.img)?g.img:''),dc=safe(g.doc);return (im?(/^https:/.test(im)?`<a class="thumb" href="${esc(im)}" target="_blank" rel="noopener" title="Lihat foto">${EYE}Foto</a>`:`<span class="thumb" onclick="showImg('${p.id}','${g.id}')" title="Lihat foto">${EYE}Foto</span>`):'')+(dc?`<a class="thumb" href="${esc(dc)}" target="_blank" rel="noopener" title="Lihat dokumen">${EYE}Dokumen</a>`:'')};
 function cardHTML(p,gs){const n=gs.reduce((s,g)=>s+g.bb.length,0);
- return `<div class="pc"><div class="pch" onclick="detail('${p.id}')"><b>${esc(p.np)}</b><span class="chip">${n} BB</span></div><div class="mu" style="margin-top:-6px">${TKS[p.tk]||''} · ${tgl(p.tp)}</div><div class="pcm"><div>${esc(p.td)||'—'}</div><div class="mu">${esc(p.jk)||'—'}</div></div>`+gs.map(g=>{const c=g.st==='Selesai'?'var(--ac)':'var(--ac2)';return `<div class="pcg"><div class="pgh"><span class="dot" style="background:${c};box-shadow:0 0 8px ${c}"></span><b>${esc(g.dk)||'—'}</b><span class="mu">${g.st}${g.st==='Selesai'?' · '+tgl(g.te):''}</span></div><ul>${g.bb.map(b=>`<li>${bbH(b)}</li>`).join('')}</ul><div class="pga">${g.st==='Selesai'?fl(p,g):''}<button class="btn o s" onclick="editG('${p.id}','${g.id}')">Ubah</button></div></div>`}).join('')+'</div>'}
+ return `<div class="pc"><div class="pch" onclick="detail('${p.id}')"><b>${esc(p.np)}</b><span class="chip">${n} BB</span></div><div class="mu" style="margin-top:-6px">${TKS[p.tk]||''} · ${tgl(p.tp)}</div><div class="pcm"><div>${esc(p.td)||'—'}</div><div class="mu">${esc(p.jk)||'—'}</div>${p.ct?`<div class="ctn">${esc(p.ct)}</div>`:''}</div>`+gs.map(g=>{const c=g.st==='Selesai'?'var(--ac)':'var(--ac2)';return `<div class="pcg"><div class="pgh"><span class="dot" style="background:${c};box-shadow:0 0 8px ${c}"></span><b>${esc(g.dk)||'—'}</b><span class="mu">${g.st}${g.st==='Selesai'?' · '+tgl(g.te):''}</span></div><ul>${g.bb.map(b=>`<li>${bbH(b)}</li>`).join('')}</ul><div class="pga">${g.st==='Selesai'?fl(p,g):''}<button class="btn o s" onclick="editG('${p.id}','${g.id}')">Ubah</button></div></div>`}).join('')+'</div>'}
 /* simpan */
 const clone=o=>JSON.parse(JSON.stringify(o));
 /* daftar pilihan: JPU & jenis BB (bisa dikelola) */
@@ -327,14 +334,14 @@ async function rmP(id){if(db){try{await db.doc('putusan/'+id).delete()}catch(e){
 /* detail */
 function detail(id){const p=data.find(d=>d.id===id);if(!p)return;
  const r=(a,b)=>`<dt>${a}</dt><dd>${b||'—'}</dd>`;
- $('detc').innerHTML=`<h2 style="font-size:17px">${esc(p.np)}</h2><dl>${r('Terdakwa',esc(p.td))}${r('Tingkat Putusan',esc(p.tk))}${r('Tanggal Putusan',tgl(p.tp))}${r('Jaksa Penuntut Umum',esc(p.jk))}${r('No. Register BB',esc(p.rg))}${r('P-48',p.p48?esc(p.p48)+' · '+tgl(p.p48t):'')}${r('B-18',p.b18?esc(p.b18)+' · '+tgl(p.b18t):'')}</dl>
+ $('detc').innerHTML=`<h2 style="font-size:17px">${esc(p.np)}</h2><dl>${r('Terdakwa',esc(p.td))}${r('Tingkat Putusan',esc(p.tk))}${r('Tanggal Putusan',tgl(p.tp))}${r('Jaksa Penuntut Umum',esc(p.jk))}${r('No. Register BB',esc(p.rg))}${r('P-48',p.p48?esc(p.p48)+' · '+tgl(p.p48t):'')}${r('B-18',p.b18?esc(p.b18)+' · '+tgl(p.b18t):'')}${r('Catatan',p.ct?`<span style="white-space:pre-wrap">${esc(p.ct)}</span>`:'')}</dl>
  ${p.groups.map(g=>`<div class="it"><b>${esc(g.dk)||'—'}</b> <span class="mu">· ${g.st==='Selesai'?'Selesai '+tgl(g.te):'Draft'}</span><div style="margin-top:6px">${g.bb.map(b=>`<div>• ${bbH(b)}</div>`).join('')}</div></div>`).join('')}
  <div style="display:flex;gap:14px;margin-top:6px"><button class="lk" onclick="det.close();openForm('${p.id}')">Ubah data putusan</button><button class="lk" onclick="det.close();editG('${p.id}',null)">+ Tambah penerima</button></div>
  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn o" onclick="delP('${p.id}')">Hapus putusan</button><button class="btn" onclick="det.close()">Tutup</button></div>`;
  $('det').showModal()}
 async function delP(id){if(confirm('Hapus putusan ini beserta seluruh BB-nya?')&&await rmP(id))det.close()}
 /* form putusan */
-const PF=['np','tp','tk','jk','td','rg','p48','p48t','b18','b18t'];
+const PF=['np','tp','tk','jk','td','rg','p48','p48t','b18','b18t','ct'];
 function openForm(id){editId=id||null;const p=data.find(d=>d.id===id)||mkP({});
  $('dt').textContent=id?'Ubah Data Putusan':'Tambah Putusan';fillJk(p.jk);PF.forEach(k=>$(k).value=p[k]||'');if(!id)$('tk').value=TK[0];
  $('gsec').style.display=id?'none':'block';if(!id){draft=[newG()];tgt='grps';draw()}$('dlg').showModal()}
@@ -398,7 +405,7 @@ async function importCSV(inp){const f=inp.files[0];inp.value='';if(!f)return;
  if(ix('Nomor Putusan')<0||ix('Barang Bukti')<0){alert('Format CSV tidak dikenali. Gunakan file hasil Ekspor CSV.');return}
  const v=(x,n)=>(x[ix(n)]||'').trim(),m={};
  r.forEach(x=>{const np=v(x,'Nomor Putusan');if(!np)return;
-  const p=m[np]=m[np]||mkP({id:uid(),np,tp:v(x,'Tgl Putusan'),tk:v(x,'Tingkat')||TK[0],jk:v(x,'Jaksa Penuntut Umum'),td:v(x,'Terdakwa'),rg:v(x,'No Register BB'),p48:v(x,'No P-48'),p48t:v(x,'Tgl P-48'),b18:v(x,'No B-18'),b18t:v(x,'Tgl B-18')});
+  const p=m[np]=m[np]||mkP({id:uid(),np,tp:v(x,'Tgl Putusan'),tk:v(x,'Tingkat')||TK[0],jk:v(x,'Jaksa Penuntut Umum'),td:v(x,'Terdakwa'),rg:v(x,'No Register BB'),p48:v(x,'No P-48'),p48t:v(x,'Tgl P-48'),b18:v(x,'No B-18'),b18t:v(x,'Tgl B-18'),ct:v(x,'Catatan')});
   const dk=v(x,'Dikembalikan kepada'),st=v(x,'Status')==='Selesai'?'Selesai':'Draft',te=v(x,'Tgl Eksekusi');
   let g=p.groups.find(g=>g.dk===dk&&g.st===st&&g.te===te);
   if(!g){const u=k=>{const s=v(x,k);return /^https:\/\//.test(s)?s:''};g={...newG(),dk,st,te,img:u('Link Foto'),doc:u('Link Dokumen'),bb:[]};p.groups.push(g)}
@@ -406,9 +413,9 @@ async function importCSV(inp){const f=inp.files[0];inp.value='';if(!f)return;
  let a=0,s=0;for(const p of Object.values(m)){if(data.some(d=>d.np===p.np)){s++;continue}p.groups.forEach(g=>{if(!g.bb.length)g.bb=[nb()]});if(await putP(p)){a++;mergeOp(p)}}
  if(a)saveOpsi();
  alert(`Impor selesai: ${a} putusan ditambahkan, ${s} dilewati (nomor sudah ada).`)}
-async function exportCSV(){const h=['Nomor Putusan','Tgl Putusan','Tingkat','Jaksa Penuntut Umum','Terdakwa','No Register BB','No P-48','Tgl P-48','No B-18','Tgl B-18','Dikembalikan kepada','Jenis BB','Barang Bukti','Status','Tgl Eksekusi','Link Foto','Link Dokumen'];
+async function exportCSV(){const h=['Nomor Putusan','Tgl Putusan','Tingkat','Jaksa Penuntut Umum','Terdakwa','No Register BB','No P-48','Tgl P-48','No B-18','Tgl B-18','Dikembalikan kepada','Jenis BB','Barang Bukti','Status','Tgl Eksekusi','Link Foto','Link Dokumen','Catatan'];
  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const rows=pairs().flatMap(({p,g})=>g.bb.map(b=>[p.np,p.tp,p.tk,p.jk,p.td,p.rg,p.p48,p.p48t,p.b18,p.b18t,g.dk,b.j,b.d,g.st,g.te,/^https:/.test(g.img)?g.img:'',/^https:/.test(g.doc)?g.doc:'']));
+ const rows=pairs().flatMap(({p,g})=>g.bb.map(b=>[p.np,p.tp,p.tk,p.jk,p.td,p.rg,p.p48,p.p48t,p.b18,p.b18t,g.dk,b.j,b.d,g.st,g.te,/^https:/.test(g.img)?g.img:'',/^https:/.test(g.doc)?g.doc:'',p.ct||'']));
  const csv='\ufeff'+[h].concat(rows).map(r=>r.map(q).join(',')).join('\n');
  if(dl){try{await dl.save({filename:'monitoring-bb.csv',data:csv});return}catch(e){if(e&&e.code==='declined')return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='monitoring-bb.csv';a.click()}
